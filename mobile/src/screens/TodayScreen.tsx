@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { ScrollView, StyleSheet, View, ActivityIndicator, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { colors, sizes } from '../theme';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { DailyProgress } from '../components/home/DailyProgress';
-import { mockCoachMessage, mockDailyQuote, mockRecoveryRecipes, mockTodayData, mockWeeklyProgress, mockWorkoutPreview } from '../mock/today';
 import type { RootTabParamList } from '../navigation/types';
 import type { PlanItem } from '../types/today';
 import { TodayPlanSection } from '../components/home/TodayPlanSection';
@@ -16,11 +15,38 @@ import { WeeklyProgressSection } from '../components/home/WeeklyProgressSection'
 import { DailyQuoteSection } from '../components/home/DailyQuoteSection';
 import { RecoveryRecipesSection } from '../components/home/RecoveryRecipesSection';
 
+// Yeni yaratdığımız servis və image registry faylları:
+import { fetchTodayData } from '../api/todayService';
+import { getImageSource } from '../api/imageRegistry';
+
 export function TodayScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
-  const [waterLiters, setWaterLiters] = useState(
-    mockTodayData.targets.waterLiters
-  );
+
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [waterLiters, setWaterLiters] = useState<number>(2.5);
+
+  // Komponent açılan kimi backend-dən dataları çəkirik
+  useEffect(() => {
+    async function loadData() {
+      try {
+        // QEYD: Postman-dən login olanda aldığın həftəlik/günlük JWT tokeni bura yazmalısan
+        const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWY5OTc3YjI2YmQxYTM5Y2RiMzI0YjMiLCJyb2xlIjoibWVtYmVyIiwiaWF0IjoxNzk0NzQyMTQ2LCJleHAiOjE3OTUzNDY5NDZ9.DUzDvVVUESH-r7iorQED5vOmEZWpJvLSFu8O94GZ8pA'; 
+
+        const result = await fetchTodayData(token, '2026-11-08');
+        setData(result);
+        if (result && result.targets) {
+          setWaterLiters(result.targets.waterLiters);
+        }
+      } catch (error) {
+        console.error('TodayScreen data loading error:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
 
   const handleAddWater = () => {
     setWaterLiters((prev) => Number((prev + 0.25).toFixed(2)));
@@ -32,6 +58,46 @@ export function TodayScreen() {
     }
   };
 
+  // Əgər hələ də məlumatlar yüklənirsə, loader göstəririk
+  if (loading || !data) {
+    return (
+      <View style={[styles.root, styles.center]}>
+        <ActivityIndicator size="large" color="#fff" />
+        <Text style={{ color: '#888', marginTop: 12 }}>sunucudan bilgiler yukleniyor...</Text>
+      </View>
+    );
+  }
+
+  // Backend-dən gələn string imageKey-ləri mobil şəklinə require() formatına çeviririk:
+  const mappedDay = {
+    ...data.day,
+    coverImage: getImageSource(data.day.coverImageKey),
+  };
+
+  const mappedPlans = data.plans.map((p: any) => ({
+    ...p,
+    image: getImageSource(p.imageKey),
+  }));
+
+  const mappedCoachMessage = data.coachMessage ? {
+    ...data.coachMessage,
+    profileImage: getImageSource(data.coachMessage.profileImageKey),
+    waveformImage: getImageSource(data.coachMessage.waveformImageKey),
+  } : null;
+
+  const mappedWorkoutPreview = {
+    ...data.workoutPreview,
+    coverImage: getImageSource(data.workoutPreview.coverImageKey),
+  };
+
+  const mappedRecoveryRecipes = {
+    ...data.recoveryRecipes,
+    recipes: data.recoveryRecipes.recipes.map((r: any) => ({
+      ...r,
+      image: getImageSource(r.imageKey),
+    })),
+  };
+
   return (
     <View style={styles.root}>
       <ScrollView
@@ -40,13 +106,13 @@ export function TodayScreen() {
         showsVerticalScrollIndicator={false}
       >
         <HomeHeader
-          userName={mockTodayData.user.name}
-          day={mockTodayData.day}
+          userName={data.user.name}
+          day={mappedDay}
         />
 
         <DailyProgress
           targets={{
-            ...mockTodayData.targets,
+            ...data.targets,
             waterLiters,
           }}
           onAddWater={handleAddWater}
@@ -54,48 +120,43 @@ export function TodayScreen() {
         />
 
         <TodayPlanSection
-          plans={mockTodayData.plans}
-          completedCount={1}
-          totalCount={4}
+          plans={mappedPlans}
+          completedCount={mappedPlans.filter((p: any) => p.isCompleted).length}
+          totalCount={mappedPlans.length}
           onPressPlanItem={handlePlanItemPress}
-          onPressWeeklyPlan={() => {
-            // Hələlik boşdur və ya gələcək səhifəyə yönləndirmə
-          }}
+          onPressWeeklyPlan={() => {}}
         />
+
         <CheckinCard 
-          onPress={() => {
-            // navigation.navigate('Checkin');
-          }} 
+          onPress={() => {}} 
         />
-        <CoachMessageCard
-          data={mockCoachMessage}
-          onPressWhatsApp={() => {
-            // WhatsApp əlaqə logic-i
-          }}
-          onPressReply={() => {
-            // Yanıtla düyməsi logic-i
-          }}
-        />
+
+        {mappedCoachMessage && (
+          <CoachMessageCard
+            data={mappedCoachMessage}
+            onPressWhatsApp={() => {}}
+            onPressReply={() => {}}
+          />
+        )}
+
         <WorkoutPreviewCard
-          data={mockWorkoutPreview}
+          data={mappedWorkoutPreview}
           onPress={() => {
-            // 2-ci tab olan Antrenman səhifəsinə keçid
             navigation.navigate('Antrenman');
           }}
         />
-        <WeeklyProgressSection data={mockWeeklyProgress} />
+
+        <WeeklyProgressSection data={data.weeklyProgress} />
 
         <RecoveryRecipesSection
-          data={mockRecoveryRecipes}
-          onPressSeeAll={() => {
-            // "Tümü" düyməsinə klikləmə logic-i
-          }}
-          onPressRecipe={(recipe) => {
-            // Müəyyən bir resept kartına klikləmə logic-i
-          }}
+          data={mappedRecoveryRecipes}
+          onPressSeeAll={() => {}}
+          onPressRecipe={(recipe) => {}}
         />
 
-        <DailyQuoteSection data={mockDailyQuote} />
+        {data.dailyQuote && (
+          <DailyQuoteSection data={data.dailyQuote} />
+        )}
       </ScrollView>
     </View>
   );
@@ -105,6 +166,10 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  center: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   scroll: {
     flex: 1,
