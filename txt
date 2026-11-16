@@ -4,3 +4,6 @@ admin12345
 
 "email": "mertkan@example.com",
 "password": "mertkan123"
+
+"email": "newuser@example.com"
+"password": "yenisifre123"
