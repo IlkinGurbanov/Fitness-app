@@ -1,0 +1,6 @@
+admin
+admin@fitness.com
+admin12345
+
+"email": "mertkan@example.com",
+"password": "mertkan123"

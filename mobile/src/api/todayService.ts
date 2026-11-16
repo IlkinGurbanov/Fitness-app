@@ -1,22 +1,31 @@
-// mobile/src/api/todayService.ts
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from './config';
 
-const API_URL = 'http://10.0.2.2:3000/api'; // Android Emulator üçün yerli IP
-
-export async function fetchTodayData(token: string, date: string = '2026-11-08') {
+export async function fetchTodayData(date: string = '2026-11-08') {
   try {
-    const response = await fetch(`${API_URL}/today?date=${date}`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    // AsyncStorage-dən tokeni oxuyuruq
+    const token = await AsyncStorage.getItem('userToken');
 
-    if (!response.ok) {
-      throw new Error(`Server xətası: ${response.status}`);
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const data = await response.json();
+    // config.ts-də /api olmadığı üçün /api/today yazırıq
+    const response = await fetch(`${API_URL}/api/today?date=${date}`, {
+      method: 'GET',
+      headers,
+    });
+
+    const responseText = await response.text();
+    if (responseText.trim().startsWith('<')) {
+      throw new Error('Server JSON əvəzinə HTML səhifəsi qaytardı.');
+    }
+
+    const data = JSON.parse(responseText);
     return data;
   } catch (error) {
     console.error('Today API Error:', error);

@@ -56,3 +56,33 @@ export interface WorkoutDayDetail {
 
 // Weekly workout plan
 export type WorkoutWeekPlan = WorkoutDayDetail[];
+
+// Backend API-dən gələn raw tiplər (şəkillər string key olaraq gəlir)
+export interface ExerciseItemDTO {
+  id: string;
+  numberStr: string;
+  title: string;
+  details: string;
+  imageKey?: string;
+}
+
+export interface WorkoutSectionGroupDTO {
+  categoryTitle: string;
+  countText: string;
+  exercises: ExerciseItemDTO[];
+}
+
+export interface WorkoutDayDetailDTO {
+  dayKey: WorkoutDayKey;
+  dayNumber: number;
+  type: WorkoutDayType;
+  badgeText?: string;
+  title?: string;
+  subtitle?: string;
+  coverImageKey?: string;
+  restTitle?: string;
+  restSubtitle?: string;
+  sections: WorkoutSectionGroupDTO[];
+  buttonText: string;
+  isRestButton?: boolean;
+}

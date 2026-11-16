@@ -1,0 +1,13 @@
+import React from 'react';
+
+export default function TodayLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex-1 w-full">
+      {children}
+    </div>
+  );
+}

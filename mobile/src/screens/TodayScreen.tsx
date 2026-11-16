@@ -31,9 +31,9 @@ export function TodayScreen() {
     async function loadData() {
       try {
         // QEYD: Postman-dən login olanda aldığın həftəlik/günlük JWT tokeni bura yazmalısan
-        const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWY5OTc3YjI2YmQxYTM5Y2RiMzI0YjMiLCJyb2xlIjoibWVtYmVyIiwiaWF0IjoxNzk0NzQyMTQ2LCJleHAiOjE3OTUzNDY5NDZ9.DUzDvVVUESH-r7iorQED5vOmEZWpJvLSFu8O94GZ8pA'; 
+        const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWY5OTc3YjI2YmQxYTM5Y2RiMzI0YjMiLCJyb2xlIjoibWVtYmVyIiwiaWF0IjoxNzk0NzU4OTMyLCJleHAiOjE3OTUzNjM3MzJ9.50YXYlN9Ne8zvpNDDlAkdhpainqiTQzc0qrrTtZnNYY'; 
 
-        const result = await fetchTodayData(token, '2026-11-08');
+        const result = await fetchTodayData('2026-11-08');
         setData(result);
         if (result && result.targets) {
           setWaterLiters(result.targets.waterLiters);
