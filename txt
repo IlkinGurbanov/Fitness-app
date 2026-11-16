@@ -3,7 +3,7 @@ admin
 admin@fitness.com
 admin12345
 
-"email": "mertkan@example.com",
+"email": "mertkan@example.com",(bu kullanıcıyı deneyin verilerin tamamı burdan)
 "password": "mertkan123"
 
 "email": "newuser@example.com"
