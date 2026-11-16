@@ -1,3 +1,4 @@
+http://localhost:3000/admin/login
 admin
 admin@fitness.com
 admin12345
