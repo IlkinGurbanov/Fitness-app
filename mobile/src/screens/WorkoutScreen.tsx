@@ -12,10 +12,10 @@ export function WorkoutScreen() {
 
   return (
     <View style={styles.screen}>
-      <WorkoutHeader
+      {/* <WorkoutHeader
         onPressHistory={() => {}}
         onPressProfile={() => {}}
-      />
+      /> */}
 
       <View style={styles.content}>
         <WorkoutPlanContent

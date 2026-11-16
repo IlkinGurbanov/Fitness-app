@@ -8,8 +8,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Modal,
 } from "react-native";
 
+import { useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Play, Moon } from "phosphor-react-native";
 
@@ -29,6 +31,13 @@ import type {
   WorkoutDayKey,
 } from "../../types/workout";
 
+import { ActiveWorkoutScreen } from "../../screens/ActiveWorkoutScreen";
+import { MOCK_ACTIVE_EXERCISES } from "../../mock/activeWorkoutMock";
+import { WorkoutHeader } from "./WorkoutHeader";
+
+/** To Do ekranının tab-dakı route adı – navigator-dakı adla eyni olmalıdır */
+const TODAY_ROUTE_NAME = "Bugun";
+
 interface WorkoutPlanContentProps {
   bottomOffset: number;
 }
@@ -36,9 +45,12 @@ interface WorkoutPlanContentProps {
 export function WorkoutPlanContent({
   bottomOffset,
 }: WorkoutPlanContentProps) {
+  const navigation = useNavigation<any>();
   const [workoutDays, setWorkoutDays] = useState<WorkoutWeekPlan>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedDayKey, setSelectedDayKey] = useState<WorkoutDayKey>("PZT");
+
+  const [isActiveWorkoutOpen, setIsActiveWorkoutOpen] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadData() {
@@ -61,7 +73,7 @@ export function WorkoutPlanContent({
       <View style={[styles.screenWrapper, styles.center]}>
         <ActivityIndicator size="large" color={colors.brand} />
         <Text style={{ color: colors.textSecondary, marginTop: 12 }}>
-          Antrenman yukleniyor ...
+          Antrenman yükleniyor ...
         </Text>
       </View>
     );
@@ -72,13 +84,13 @@ export function WorkoutPlanContent({
 
   return (
     <View style={styles.screenWrapper}>
+      <WorkoutHeader />
+
       {/* =================================
           1. MAIN CONTENT
       ================================= */}
-
       <View style={styles.contentContainer}>
         {/* DAY SELECTOR */}
-
         <View style={styles.daysSelectorContainer}>
           <ScrollView
             horizontal
@@ -133,7 +145,6 @@ export function WorkoutPlanContent({
         {/* =================================
             2. SCROLLABLE WORKOUT CONTENT
         ================================= */}
-
         <ScrollView
           style={styles.mainScrollView}
           contentContainerStyle={styles.scrollContent}
@@ -141,7 +152,6 @@ export function WorkoutPlanContent({
           bounces={false}
         >
           {/* WORKOUT HERO */}
-
           {currentData.type === "workout" ? (
             <View style={styles.workoutCardWrapper}>
               <ImageBackground
@@ -173,7 +183,6 @@ export function WorkoutPlanContent({
             </View>
           ) : (
             /* REST DAY CARD */
-
             <View style={styles.restCardWrapper}>
               <LinearGradient
                 colors={[alpha(colors.brand, 0.25), colors.surface1]}
@@ -191,7 +200,6 @@ export function WorkoutPlanContent({
           )}
 
           {/* EXERCISE SECTIONS */}
-
           {currentData.sections.map((section, sIndex) => (
             <View key={sIndex} style={styles.sectionContainer}>
               <View style={styles.sectionHeaderRow}>
@@ -241,13 +249,12 @@ export function WorkoutPlanContent({
       {/* =================================
           3. FIXED BOTTOM ACTION BUTTON
       ================================= */}
-
       <View
         style={[styles.stickyButtonContainer, { marginBottom: bottomOffset }]}
       >
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => {}}
+          onPress={() => setIsActiveWorkoutOpen(true)}
           style={[
             styles.actionButton,
             currentData.isRestButton ? styles.whiteButton : styles.redButton,
@@ -271,6 +278,27 @@ export function WorkoutPlanContent({
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* =================================
+          4. ACTIVE WORKOUT (tam ekran Modal – tab bar-ın üstünü örtür)
+      ================================= */}
+      <Modal
+        visible={isActiveWorkoutOpen}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
+        onRequestClose={() => setIsActiveWorkoutOpen(false)}
+      >
+        <ActiveWorkoutScreen
+          onClose={() => setIsActiveWorkoutOpen(false)}
+          onFinish={() => {
+            setIsActiveWorkoutOpen(false);
+            navigation.navigate(TODAY_ROUTE_NAME);
+          }}
+          exercises={MOCK_ACTIVE_EXERCISES}
+          initialIndex={0}
+        />
+      </Modal>
     </View>
   );
 }
